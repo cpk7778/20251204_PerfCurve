@@ -242,6 +242,39 @@ with st.sidebar:
     
     st.divider()
     
+    # 감축 목표선 설정
+    st.markdown('<div class="header-level2">감축 목표선</div>', unsafe_allow_html=True)
+    
+    if "target_enabled" not in st.session_state:
+        st.session_state.target_enabled = True
+    if "target_value" not in st.session_state:
+        st.session_state.target_value = 200.0
+    
+    col_target1, col_target2 = st.columns([1, 2])
+    with col_target1:
+        if st.button(
+            "🎯 목표선",
+            key="toggle_target",
+            use_container_width=True,
+            type="primary" if st.session_state.target_enabled else "secondary"
+        ):
+            st.session_state.target_enabled = not st.session_state.target_enabled
+            st.rerun()
+    
+    with col_target2:
+        if st.session_state.target_enabled:
+            st.session_state.target_value = st.number_input(
+                "Mt CO₂",
+                min_value=0.0,
+                max_value=1000.0,
+                value=st.session_state.target_value,
+                step=10.0,
+                key="target_input",
+                label_visibility="collapsed"
+            )
+    
+    st.divider()
+    
     # 리셋 버튼
     if st.button("🔄 데이터 초기화", use_container_width=True):
         st.session_state.default_data = pd.DataFrame({
@@ -272,7 +305,7 @@ with st.sidebar:
     st.divider()
     
     # 차트 설정
-    st.markdown('<div class="header-level1">차트 설정</div>', unsafe_allow_html=True)
+    st.markdown('<div class="header-level2">차트 설정</div>', unsafe_allow_html=True)
     
     chart_title = ""
     
@@ -598,6 +631,24 @@ if adjusted_prices and chart_type == "탄소 기준":
             borderwidth=1,
             borderpad=3
         )
+
+# 감축 목표선 추가 (탄소 기준일 때만)
+if st.session_state.target_enabled and chart_type == "탄소 기준":
+    fig.add_vline(
+        x=st.session_state.target_value,
+        line_dash="dash",
+        line_color="purple",
+        line_width=3,
+        annotation_text=f"목표: {st.session_state.target_value:.0f} Mt CO₂",
+        annotation_position="top",
+        annotation=dict(
+            font=dict(size=12, color="purple", family="Arial"),
+            bgcolor="rgba(255,255,255,0.9)",
+            bordercolor="purple",
+            borderwidth=2,
+            borderpad=4
+        )
+    )
 
 # 레이아웃 설정
 # Y축 범위 계산 (차트 타입에 따라 다르게)
